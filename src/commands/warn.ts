@@ -177,7 +177,7 @@ export async function run(
       break;
     }
     case 'alter': {
-      if (!(interaction.member.roles as GuildMemberRoleManager).cache.find((r) => r.id === roblox.gaAppealRole)) {
+      if (!(interaction.member.roles as GuildMemberRoleManager).cache.find((r) => r && r.id === roblox.gaAppealRole)) {
         return interactionEmbed(
           3,
           'You are not authorized to alter a warning. Contact GA Appeals if you need your record changed',

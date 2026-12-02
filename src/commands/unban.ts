@@ -45,7 +45,7 @@ export async function run(
   if (!interaction.guild || !interaction.member) return;
   const [gameName, gameId] = [IRFGameId[options.getNumber('game_id', true)], options.getNumber('game_id', true)];
   // Check roles
-  if (!(interaction.member.roles as GuildMemberRoleManager).cache.find((r) => r.name === 'Administration Access'))
+  if (!(interaction.member.roles as GuildMemberRoleManager).cache.find((r) => r && r.name === 'Administration Access'))
     return interactionEmbed(3, ResultMessage.UserPermission, interaction);
   const id = await getRoblox(options.getString('user_id', true));
   if (id.success === false) return interactionEmbed(3, id.error, interaction);
