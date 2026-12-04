@@ -77,20 +77,6 @@ export async function run(
       );
       continue;
     }
-    // First attachment
-    const fa = evid.attachments.first();
-    // If the evidence message is not found, add an embed with an error message
-    if (!fa || !fa.contentType) {
-      embeds.push(
-        new EmbedBuilder({
-          title: 'Error Parsing Proof',
-          description: `Proof given was invalid and could not be parsed. Report this to a developer.\n\nAttachment failed on \`${evid.url}\` (ID: ${ban.banId})`
-        })
-      );
-      continue;
-    }
-    // Try to get the image, else set to undefined
-    const image = fa.contentType.startsWith('video') ? undefined : { url: fa.url, proxyURL: fa.proxyURL };
     // Create the fields so we can modify later
     const f = [
       { name: 'Game', value: IRFGameId[ban.game], inline: true },
@@ -98,8 +84,9 @@ export async function run(
       { name: 'Moderator', value: `Roblox ID: ${ban.mod.roblox}\nDiscord: <@${ban.mod.discord}>`, inline: false }
     ];
     // If the proof isn't an image, it's a video, so add a field for it
-    if (typeof image === 'undefined') {
-      f.push({ name: 'Evidence', value: `[Video provided by moderator](${fa.url})`, inline: true });
+    const attachment = evid.attachments.first();
+    if (attachment && attachment.contentType?.startsWith('video')) {
+      f.push({ name: 'Evidence', value: `[Video provided by moderator](${attachment.url})`, inline: true });
     }
     // Add the embed to the array
     embeds.push(
@@ -111,7 +98,7 @@ export async function run(
           url: avatar
         },
         fields: f,
-        image: image,
+        image: attachment && attachment.contentType?.startsWith('image') ? { url: attachment.url } : undefined,
         footer: {
           text: `Ban ${bans.indexOf(ban) + 1} of ${bans.length} - Ban created:`
         },
