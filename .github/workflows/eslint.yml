@@ -15,8 +15,18 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 26.x
+
+      # Installed from outside the project so npm doesn't trip over devEngines
+      - name: Install pnpm
+        working-directory: ${{ runner.temp }}
+        run: npm install -g pnpm@12.21.0
+
       - name: Install dependencies
-        run: pnpm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Run ESLint
-        run: pnpx eslint ./src
+        run: pnpm exec eslint ./src

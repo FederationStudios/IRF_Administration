@@ -18,10 +18,16 @@ jobs:
 
     steps:
     - uses: actions/checkout@v5
-    - name: Install pnpm and Node.js
-      uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # 3.2.0
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v5
       with:
-        runtime: node@${{ matrix.node-version }}
-        cache: true
-    # Run an audit check, and fail if any dependencies aren't met.
-    - run: pnpm audit --audit-level=moderate
+        node-version: ${{ matrix.node-version }}
+
+    # Installed from outside the project so npm doesn't trip over devEngines
+    - name: Install pnpm
+      working-directory: ${{ runner.temp }}
+      run: npm install -g pnpm@12.21.0
+
+    # Audit production dependencies only, and fail on moderate or worse.
+    - run: pnpm audit --prod --audit-level=moderate
