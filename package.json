@@ -8,8 +8,7 @@
     "build": "pnpm exec tsc -b",
     "prestart": "pnpm exec tsc -b",
     "start": "cd dist && node index.js",
-    "lint": "pnpm exec eslint --fix ./src",
-    "clean": "rm -r dist/*"
+    "lint": "pnpm exec eslint --fix ./src"
   },
   "keywords": [
     "discord.js",
@@ -20,7 +19,7 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.21.0",
+      "version": "12.29.0",
       "onFail": "download"
     },
     "runtime": {
@@ -43,17 +42,17 @@
   "license": "ISC",
   "dependencies": {
     "discord.js": "14.28.1",
-    "eslint-config-prettier": "^10.1.8",
-    "mysql2": "3.24.6",
+    "mysql2": "3.26.6",
     "sequelize": "6.37.8",
     "typescript": "^6.0.3"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@types/node": "26.6.6",
-    "eslint": "10.15.0",
-    "globals": "17.14.0",
-    "typescript-eslint": "8.72.2"
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "globals": "17.15.0",
+    "typescript-eslint": "8.76.0"
   },
   "overrides": {
     "undici": "^6.22.0"
