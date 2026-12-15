@@ -247,7 +247,7 @@ async function getRowifi(
     );
   }
   // Fetch their Roblox ID from Rowifi
-  const userData = await fetch(`https://api.rowifi.xyz/v2/guilds/${config.discord.mainServer}/members/${user}`, {
+  const userData = await fetch(`https://api.rowifi.xyz/v3/guilds/${config.discord.mainServer}/members/${user}`, {
     headers: { Authorization: `Bot ${config.bot.rowifiApiKey}` }
   })
     .then((r: Response) => {
