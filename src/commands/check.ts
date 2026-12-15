@@ -48,15 +48,29 @@ export async function run(
   // Create array holder for bans
   const embeds: EmbedBuilder[] = [];
   for (const ban of bans) {
+    // Add the base embed so early exits won't leave bans unreadable
+    embeds.push(
+      new EmbedBuilder({
+        title: `__**Bans for ${roblox.user.name} (${roblox.user.displayName})**__`,
+        description: `**Reason**: ${ban.reason}${ban.isSoftDeleted() ? `\n**Unban Reason**: ${ban.unbanReason}` : ''}`,
+        color: ban.isSoftDeleted() ? 0x00ff00 : 0xff0000,
+        thumbnail: {
+          url: avatar
+        },
+        fields: [
+          { name: 'Game', value: IRFGameId[ban.game], inline: true },
+          { name: 'Status', value: ban.isSoftDeleted() ? `Revoked` : 'Active', inline: true },
+          { name: 'Moderator', value: `Roblox ID: ${ban.mod.roblox}\nDiscord: <@${ban.mod.discord}>`, inline: false }
+        ],
+        footer: {
+          text: `Ban ${bans.indexOf(ban) + 1} of ${bans.length} - Ban created:`
+        },
+        timestamp: ban.createdAt
+      })
+    );
+
     // Check if proof is valid
     if (!/.+\/([0-9]{0,20})\/([0-9]{0,20})$/.exec(ban.data.proof || discord.defaultProofURL)) {
-      // If not, add an embed with an error message
-      embeds.push(
-        new EmbedBuilder({
-          title: 'Error Parsing Proof',
-          description: `Proof given was invalid and could not be parsed. Report this to a developer.\n\nRegEx failed on \`${ban.data.proof}\` (ID: ${ban.banId})`
-        })
-      );
       continue;
     }
     // Get the evidence message
@@ -69,42 +83,22 @@ export async function run(
       )
       .catch(() => toConsole(`Failed to fetch message for ban ${ban.banId}`, new Error().stack!, client));
     if (!evid) {
-      embeds.push(
-        new EmbedBuilder({
-          title: 'Error Parsing Proof',
-          description: `Proof given was invalid and could not be parsed. Report this to a developer.\n\nMessage failed on \`${ban.data.proof}\` (ID: ${ban.banId})`
-        })
-      );
       continue;
     }
-    // Create the fields so we can modify later
-    const f = [
-      { name: 'Game', value: IRFGameId[ban.game], inline: true },
-      { name: 'Status', value: ban.isSoftDeleted() ? `Revoked` : 'Active', inline: true },
-      { name: 'Moderator', value: `Roblox ID: ${ban.mod.roblox}\nDiscord: <@${ban.mod.discord}>`, inline: false }
-    ];
     // If the proof isn't an image, it's a video, so add a field for it
     const attachment = evid.attachments.first();
-    if (attachment && attachment.contentType?.startsWith('video')) {
-      f.push({ name: 'Evidence', value: `[Video provided by moderator](${attachment.url})`, inline: true });
+    // There's no attachment OR we can't read it
+    // https://docs.discord.com/developers/gateway/you-might-not-need-a-privileged-intent#exceptions-when-you-get-message-content-without-the-privileged-intent
+    if (!attachment) {
+      continue;
     }
-    // Add the embed to the array
-    embeds.push(
-      new EmbedBuilder({
-        title: `__**Bans for ${roblox.user.name} (${roblox.user.displayName})**__`,
-        description: `**Reason**: ${ban.reason}${ban.isSoftDeleted() ? `\n**Unban Reason**: ${ban.unbanReason}` : ''}`,
-        color: ban.isSoftDeleted() ? 0x00ff00 : 0xff0000,
-        thumbnail: {
-          url: avatar
-        },
-        fields: f,
-        image: attachment && attachment.contentType?.startsWith('image') ? { url: attachment.url } : undefined,
-        footer: {
-          text: `Ban ${bans.indexOf(ban) + 1} of ${bans.length} - Ban created:`
-        },
-        timestamp: ban.createdAt
-      })
-    );
+
+    // Add the image or video to the embed
+    if (attachment.contentType?.startsWith('video')) {
+      embeds[embeds.length - 1].data.fields?.push({ name: 'Evidence', value: `[Video provided by moderator](${attachment.url})`, inline: true });
+    } else {
+      embeds[embeds.length - 1].data.image = { url: attachment.url };
+    }
   }
   if (bans.length === 0)
     embeds.push(
