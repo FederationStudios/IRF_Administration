@@ -1,4 +1,4 @@
-import { Client, Collection, IntentsBitField, Message, MessageFlags } from 'discord.js';
+import { Client, Collection, MessageFlags } from 'discord.js';
 import * as fs from 'node:fs';
 import { promisify } from 'node:util';
 import { Sequelize } from 'sequelize';
@@ -76,7 +76,7 @@ client.on('interactionCreate', async (interaction): Promise<void> => {
     if (command) {
       // If the command is not a modal, defer reply and fetch user
       if (!command.modal) {
-        await interaction.deferReply({ ephemeral: command.ephemeral });
+        await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
         // Can't Promise.all(...), deferReply must be first
         await interaction.user.fetch();
       }
