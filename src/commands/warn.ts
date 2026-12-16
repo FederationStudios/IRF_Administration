@@ -2,7 +2,6 @@ import {
   ChatInputCommandInteraction,
   CommandInteractionOptionResolver,
   EmbedBuilder,
-  GuildMemberRoleManager,
   InteractionContextType,
   SlashCommandBuilder
 } from 'discord.js';
@@ -87,7 +86,8 @@ export async function run(
   interaction: ChatInputCommandInteraction,
   options: CommandInteractionOptionResolver
 ): Promise<void> {
-  if (!interaction.guild || !interaction.member) return;
+  if (!interaction.inCachedGuild()) return;
+  const member = await interaction.member.fetch();
   const rowifi = await getRowifi(interaction.user.id, client);
   if (rowifi.success === false) {
     interaction.editReply({ content: rowifi.error });
@@ -177,7 +177,7 @@ export async function run(
       break;
     }
     case 'alter': {
-      if (!(interaction.member.roles as GuildMemberRoleManager).cache.find((r) => r && r.id === roblox.gaAppealRole)) {
+      if (!member.roles.cache.find((r) => r && r.id === roblox.gaAppealRole)) {
         return interactionEmbed(
           3,
           'You are not authorized to alter a warning. Contact GA Appeals if you need your record changed',

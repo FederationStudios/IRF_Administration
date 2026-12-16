@@ -1,7 +1,6 @@
 import {
   ChatInputCommandInteraction,
   CommandInteractionOptionResolver,
-  GuildMemberRoleManager,
   InteractionContextType,
   SlashCommandBuilder,
   TextChannel
@@ -58,7 +57,8 @@ export async function run(
   if (!interaction.inCachedGuild()) return;
   const [gameName, gameId] = [IRFGameId[options.getNumber('game_id', true)], options.getNumber('game_id', true)];
 
-  if (!(interaction.member.roles as GuildMemberRoleManager).cache.find((r) => r && r.name === 'Administration Access'))
+  const member = await interaction.member.fetch();
+  if (!member.roles.cache.find((r) => r && r.name === 'Administration Access'))
     return interactionEmbed(ResultType.Error, ResultMessage.UserPermission, interaction);
   const user_id = options.getString('user_id', true);
   // Check if the user ID is a valid ID

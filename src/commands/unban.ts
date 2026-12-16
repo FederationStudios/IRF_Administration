@@ -1,8 +1,6 @@
 import {
   ChatInputCommandInteraction,
   CommandInteractionOptionResolver,
-  GuildMember,
-  GuildMemberRoleManager,
   type GuildTextBasedChannel,
   InteractionContextType,
   SlashCommandBuilder
@@ -42,10 +40,11 @@ export async function run(
   interaction: ChatInputCommandInteraction,
   options: CommandInteractionOptionResolver
 ) {
-  if (!interaction.guild || !interaction.member) return;
+  if (!interaction.inCachedGuild()) return;
   const [gameName, gameId] = [IRFGameId[options.getNumber('game_id', true)], options.getNumber('game_id', true)];
   // Check roles
-  if (!(interaction.member.roles as GuildMemberRoleManager).cache.find((r) => r && r.name === 'Administration Access'))
+  const member = await interaction.member.fetch();
+  if (!member.roles.cache.find((r) => r && r.name === 'Administration Access'))
     return interactionEmbed(3, ResultMessage.UserPermission, interaction);
   const id = await getRoblox(options.getString('user_id', true));
   if (id.success === false) return interactionEmbed(3, id.error, interaction);
@@ -106,7 +105,7 @@ export async function run(
   (unban as GuildTextBasedChannel).send({
     embeds: [
       {
-        title: `${(interaction.member as GuildMember).nickname || interaction.user.username} unbanned => ${
+        title: `${member.nickname || interaction.user.username} unbanned => ${
           id.user.name
         }`,
         description: `**${interaction.user.id}** has removed a ban for ${id.user.name} (${id.user.id}) on ${gameName} (${gameId})`,
