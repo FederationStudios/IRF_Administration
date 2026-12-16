@@ -76,7 +76,7 @@ client.on('interactionCreate', async (interaction): Promise<void> => {
     if (command) {
       // If the command is not a modal, defer reply and fetch user
       if (!command.modal) {
-        await interaction.deferReply({ flags: [MessageFlags.Ephemeral] });
+        await interaction.deferReply();
         // Can't Promise.all(...), deferReply must be first
         await interaction.user.fetch();
       }
