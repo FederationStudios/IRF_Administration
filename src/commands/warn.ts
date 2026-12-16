@@ -87,7 +87,6 @@ export async function run(
   options: CommandInteractionOptionResolver
 ): Promise<void> {
   if (!interaction.inCachedGuild()) return;
-  const member = await interaction.member.fetch();
   const rowifi = await getRowifi(interaction.user.id, client);
   if (rowifi.success === false) {
     interaction.editReply({ content: rowifi.error });
@@ -177,7 +176,8 @@ export async function run(
       break;
     }
     case 'alter': {
-      if (!member.roles.cache.find((r) => r && r.id === roblox.gaAppealRole)) {
+      await interaction.guild.roles.fetch();
+      if (!interaction.member.roles.cache.find((r) => r && r.id === roblox.gaAppealRole)) {
         return interactionEmbed(
           3,
           'You are not authorized to alter a warning. Contact GA Appeals if you need your record changed',

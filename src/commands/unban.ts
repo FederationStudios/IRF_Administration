@@ -43,8 +43,8 @@ export async function run(
   if (!interaction.inCachedGuild()) return;
   const [gameName, gameId] = [IRFGameId[options.getNumber('game_id', true)], options.getNumber('game_id', true)];
   // Check roles
-  const member = await interaction.member.fetch();
-  if (!member.roles.cache.find((r) => r && r.name === 'Administration Access'))
+  await interaction.guild.roles.fetch();
+  if (!interaction.member.roles.cache.find((r) => r && r.name === 'Administration Access'))
     return interactionEmbed(3, ResultMessage.UserPermission, interaction);
   const id = await getRoblox(options.getString('user_id', true));
   if (id.success === false) return interactionEmbed(3, id.error, interaction);
@@ -105,7 +105,7 @@ export async function run(
   (unban as GuildTextBasedChannel).send({
     embeds: [
       {
-        title: `${member.nickname || interaction.user.username} unbanned => ${
+        title: `${interaction.member.nickname || interaction.user.username} unbanned => ${
           id.user.name
         }`,
         description: `**${interaction.user.id}** has removed a ban for ${id.user.name} (${id.user.id}) on ${gameName} (${gameId})`,
