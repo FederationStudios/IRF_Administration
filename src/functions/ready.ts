@@ -48,6 +48,17 @@ export default async function (client: CustomClient, ready: boolean): Promise<bo
 }
 
 export async function handleBans(client: CustomClient): Promise<void> {
+  const mainServer = client.guilds.cache.get(config.discord.mainServer);
+  if (!mainServer || !mainServer.available) {
+    console.error(`[BAN] Main server is not usable ${config.discord.mainServer}`);
+    return;
+  }
+  const banLog = client.channels.cache.get(config.channels.ban);
+  if (!banLog || !banLog.isTextBased() || !banLog.isSendable()) {
+    console.error(`[BAN] Logging channel is not usable ${config.channels.ban}`);
+    return;
+  }
+
   const parseBans: bans[] = await bans.findAll({ where: { reason: { [Op.endsWith]: '~~~irf' } } });
   for (const ban of parseBans) {
     // Extract data from ban
@@ -79,29 +90,31 @@ export async function handleBans(client: CustomClient): Promise<void> {
         else return r;
       })
       .catch(() => moderator);
+
     // Fetch Discord information
     let discord: GuildMember | { user: { username: string; id: string }; nickname: string } | undefined;
-    const mainServer = client.guilds.cache.get(config.discord.mainServer);
-    if (moderator.id !== 0 && mainServer) {
-      // Attempt #1: Query via Discord
-      discord = (await mainServer.members.search({ query: moderator.name, limit: 1 })).first();
-      if (!discord) {
-        // Attempt #2: Query via RoWifi
-        const rowifiData = await fetch(
-          `https://api.rowifi.xyz/v2/guilds/${config.discord.mainServer}/members/roblox/${moderator.id}`,
-          {
-            headers: { Authorization: `Bot ${config.bot.rowifiApiKey}` }
-          }
-        );
-        // We found the user!
-        if (rowifiData.ok) {
-          const json = await rowifiData.json();
-          if (json[0] && json[0].discord_id) {
-            discord = await mainServer.members.fetch(json[0].discord_id);
-          }
+
+    // Query via RoWifi
+    if (moderator.id !== 0) {
+      const rowifiData = await fetch(
+        `https://api.rowifi.xyz/v3/guilds/${config.discord.mainServer}/members/roblox/${moderator.id}`,
+        {
+          headers: { Authorization: `Bot ${config.bot.rowifiApiKey}` }
+        }
+      );
+      // We found the user!
+      if (rowifiData.ok) {
+        const json = await rowifiData.json();
+        if (json[0] && json[0].discord_id) {
+          discord = await mainServer.members.fetch(json[0].discord_id);
         }
       }
     }
+    // Worse case scenario, we query via Discord
+    if (!discord) {
+      discord = (await mainServer.members.search({ query: moderator.name, limit: 1 })).first();
+    }
+
     // Can't find them, skip and log for later
     if (!discord || !moderator || !victim) {
       console.log(`[BAN] Failed to find Discord user. Dumping data at ${new Date().toLocaleTimeString()}:`);
@@ -114,9 +127,7 @@ export async function handleBans(client: CustomClient): Promise<void> {
     const gameName = IRFGameId[ban.game] || ban.game;
     if (gameName === ban.game)
       toConsole(`[BAN] Failed to find game name for \`${ban.game}\``, new Error().stack!, client);
-    // Check logging channel exists
-    const banLog = client.channels.cache.get(config.channels.ban);
-    if (!banLog || !banLog.isTextBased() || !banLog.isSendable()) break;
+
     // Update moderator and reason data
     await ban.update({
       mod: {
