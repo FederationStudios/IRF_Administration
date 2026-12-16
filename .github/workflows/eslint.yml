@@ -15,8 +15,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Install pnpm and Node.js
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # 3.2.0
+        with:
+          runtime: node@26.x
+          cache: true
+
       - name: Install dependencies
-        run: pnpm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Run ESLint
-        run: pnpx eslint ./src
+        run: pnpm exec eslint ./src
