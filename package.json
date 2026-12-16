@@ -55,8 +55,5 @@
     "globals": "17.15.0",
     "typescript-eslint": "8.76.0"
   },
-  "overrides": {
-    "undici": "6.22.0"
-  },
   "type": "module"
 }
