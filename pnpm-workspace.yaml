@@ -1,0 +1,4 @@
+overrides:
+  uuid: 14.0.3
+allowedDeprecatedVersions:
+  dottie: 2.0.7

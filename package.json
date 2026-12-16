@@ -44,7 +44,8 @@
     "discord.js": "14.28.1",
     "mysql2": "3.26.6",
     "sequelize": "6.37.8",
-    "typescript": "^6.0.3"
+    "typescript": "6.0.3",
+    "uuid": "14.0.3"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -55,7 +56,7 @@
     "typescript-eslint": "8.76.0"
   },
   "overrides": {
-    "undici": "^6.22.0"
+    "undici": "6.22.0"
   },
   "type": "module"
 }
