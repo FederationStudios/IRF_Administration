@@ -1,6 +1,5 @@
 import { ChatInputCommandInteraction, TextChannel } from 'discord.js';
 import { default as config } from '../config.json' with { type: 'json' };
-import { interactionEmbed } from '../functions.js';
 import { CustomClient } from '../typings/Extensions.js';
 const { channels } = config;
 
@@ -21,7 +20,6 @@ export async function execute(
     trueEvidence.contentType?.split('/')[1] !== 'gif' &&
     trueEvidence.contentType?.split('/')[0] !== 'video'
   ) {
-    interactionEmbed(3, 'Evidence must be an image or video (PNG, JPG, JPEG, or MP4)', interaction);
     return;
   }
   // Repost and return

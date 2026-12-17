@@ -11,7 +11,7 @@ import { IRFGameId, ResultMessage, ResultType, getRoblox, getRowifi, interaction
 import { execute as logBan } from '../functions/logBan.js';
 import { execute as parseEvidence } from '../functions/parseEvidence.js';
 import { CustomClient } from '../typings/Extensions.js';
-const { channels } = config;
+const { channels, discord } = config;
 const wait = promisify(setTimeout);
 
 const options = Object.entries(IRFGameId)
@@ -98,7 +98,6 @@ export async function run(
     return interactionEmbed(3, 'One or more channels could not be fetched. Please try again later', interaction);
   // Send to evidence parser
   const evidence = await parseEvidence(client, interaction);
-  if (!evidence) return interactionEmbed(3, 'Failed to parse evidence', interaction);
   // Log the ban, creating one or updating an existing ban
   const ban = !banCheck
     ? await client.models.bans.create({
@@ -109,14 +108,14 @@ export async function run(
           discord: interaction.user.id
         },
         data: {
-          proof: evidence.url,
+          proof: evidence?.url || discord.defaultProofURL,
           privacy: 'Public'
         },
         reason: options.getString('reason', true)
       })
     : await banCheck.update({
         data: {
-          proof: evidence.url,
+          proof: evidence?.url || discord.defaultProofURL,
           privacy: 'Public'
         },
         mod: {
