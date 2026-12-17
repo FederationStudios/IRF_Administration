@@ -42,7 +42,7 @@
   "license": "ISC",
   "dependencies": {
     "discord.js": "14.28.1",
-    "mysql2": "3.26.6",
+    "mysql2": "3.27.0",
     "sequelize": "6.37.8",
     "typescript": "6.0.3",
     "uuid": "14.0.3"
