@@ -41,7 +41,7 @@
   ],
   "license": "ISC",
   "dependencies": {
-    "discord.js": "14.28.1",
+    "discord.js": "14.29.0",
     "mysql2": "3.27.0",
     "sequelize": "6.37.8",
     "typescript": "6.0.3",
